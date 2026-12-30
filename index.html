@@ -498,7 +498,10 @@
     es.addEventListener('put', (e) => onStream(e, false));
     es.addEventListener('patch', (e) => onStream(e, true));
     es.addEventListener('cancel', () => { es.close(); es = null; connIssue = true; poll(); });
-    es.onerror = () => { if (++failures > 3) { connIssue = true; if (es) { es.close(); es = null; } poll(); } };
+    es.onerror = () => {
+      // a refused stream (e.g. 401) closes for good; a dropped one retries by itself
+      if (es && (es.readyState === 2 || ++failures > 3)) { connIssue = true; es.close(); es = null; poll(); }
+    };
   }
   async function fetchOnce() {
     if (TEST) return;
