@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Το κηπάκι μας</title>
+<meta name="description" content="Ένα κηπάκι με λουλούδια. Φύτεψε, πότισε, κόψε.">
+<meta name="theme-color" content="#bfe3f7">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Το κηπάκι μας 🌷">
+<meta property="og:description" content="Θέλει πότισμα μία φορά τη μέρα 💧">
+<meta property="og:url" content="https://giorgosmarkogiannis.github.io/kipaki/">
+<meta property="og:image" content="https://giorgosmarkogiannis.github.io/kipaki/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌷</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&family=Noto+Serif+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #5a1f3c; --soft: #8a4a64; --paper: rgba(255, 251, 245, .86); --above: 120px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: #bfe3f7; touch-action: manipulation; }
+  body { position: fixed; inset: 0; font-family: 'Comfortaa', system-ui, sans-serif; color: var(--ink);
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .panel { background: var(--paper); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+    border: 1px solid rgba(255, 255, 255, .75); box-shadow: 0 8px 28px rgba(60, 30, 50, .16); }
+
+  #top { position: fixed; left: 50%; transform: translateX(-50%); top: max(10px, env(safe-area-inset-top));
+    width: min(94vw, 440px); border-radius: 22px; padding: 11px 16px 12px; text-align: center; pointer-events: none; }
+  #top h1 { font-family: 'Noto Serif Display', Georgia, serif; font-style: italic; font-weight: 500;
+    font-size: clamp(24px, 7vw, 30px); line-height: 1.12; }
+  #state { margin-top: 5px; font-weight: 700; font-size: 14.5px; }
+  #detail { margin-top: 3px; font-size: 12px; color: var(--soft); line-height: 1.4; min-height: 1.4em; }
+  .meter { margin: 8px auto 0; width: 70%; height: 7px; border-radius: 9px; background: rgba(90, 31, 60, .1); overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 100%; border-radius: 9px; background: linear-gradient(90deg, #7fcbff, #3d8fd6);
+    transition: width .8s ease; }
+  .meter.warn i { background: linear-gradient(90deg, #ffcf7a, #f08a3c); }
+  .meter.bad i { background: linear-gradient(90deg, #ff9a8a, #d9434e); }
+  .meter.off { visibility: hidden; }
+
+  #bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom));
+    width: min(94vw, 440px); border-radius: 26px; padding: 10px 8px 9px; display: flex; justify-content: space-around; }
+  #bar button { flex: 1; background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 700; color: var(--ink); padding: 2px 0; }
+  #bar .ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .14), inset 0 -3px 0 rgba(0, 0, 0, .1); transition: transform .15s, box-shadow .2s; }
+  #bar .ic svg { width: 28px; height: 28px; }
+  #bPlant .ic { background: linear-gradient(160deg, #94d77e, #4f9a3f); }
+  #bCut .ic { background: linear-gradient(160deg, #ffa8c4, #d65a86); }
+  #bWater .ic { background: linear-gradient(160deg, #94d3ff, #3d8fd6); }
+  #bar button:active .ic { transform: scale(.9); }
+  #bar button.on .ic { box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(90, 31, 60, .35); }
+  #bar button:disabled { opacity: .45; }
+
+  #float { position: fixed; left: 0; right: 0; bottom: var(--above); display: flex; flex-direction: column-reverse;
+    align-items: center; gap: 8px; pointer-events: none; padding: 0 12px; }
+  .pill { display: none; pointer-events: auto; align-items: center; gap: 12px; max-width: min(92vw, 440px);
+    background: rgba(52, 24, 42, .9); color: #fff; border-radius: 16px; padding: 10px 14px; font-size: 14px; line-height: 1.4;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .2); }
+  .pill.show { display: flex; animation: pop .28s cubic-bezier(.2, .9, .3, 1.2); }
+  .pill button { flex: none; background: rgba(255, 255, 255, .16); border: 0; border-radius: 999px; padding: 6px 12px;
+    font-weight: 700; font-size: 13px; color: #ffd6e6; }
+  #hint { background: rgba(255, 251, 245, .95); color: var(--ink); font-weight: 700; }
+  #hint button { background: rgba(90, 31, 60, .1); color: var(--ink); }
+  @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+
+  #shade { position: fixed; inset: 0; background: rgba(40, 20, 35, .3); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  #shade.show { opacity: 1; pointer-events: auto; }
+  #sheet { position: fixed; left: 50%; bottom: 0; width: min(100vw, 480px); transform: translate(-50%, 105%);
+    transition: transform .34s cubic-bezier(.2, .8, .2, 1); border-radius: 26px 26px 0 0;
+    padding: 10px 16px max(16px, env(safe-area-inset-bottom)); background: #fffaf3; box-shadow: 0 -10px 40px rgba(60, 30, 50, .22); }
+  #sheet.show { transform: translate(-50%, 0); }
+  .grab { width: 44px; height: 5px; border-radius: 3px; background: rgba(90, 31, 60, .18); margin: 2px auto 10px; }
+  #sheet h2 { font-family: 'Noto Serif Display', Georgia, serif; font-style: italic; font-weight: 500; font-size: 23px;
+    text-align: center; margin-bottom: 12px; }
+  #kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .kind { background: #fff; border: 2px solid transparent; border-radius: 16px; padding: 6px 4px 9px; display: flex;
+    flex-direction: column; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 700; color: var(--ink);
+    box-shadow: 0 2px 8px rgba(60, 30, 50, .08); }
+  .kind canvas { width: 66px; height: 78px; }
+  .kind.sel { border-color: #d65a86; background: #fff2f7; }
+  #swatches { display: flex; justify-content: center; gap: 11px; margin: 16px 0; flex-wrap: wrap; }
+  .sw { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff;
+    box-shadow: 0 0 0 1px rgba(90, 31, 60, .2), 0 2px 6px rgba(0, 0, 0, .12); }
+  .sw.sel { box-shadow: 0 0 0 3px var(--ink), 0 2px 6px rgba(0, 0, 0, .12); }
+  .primary { display: block; width: 100%; border: 0; border-radius: 999px; padding: 14px; font-weight: 700; font-size: 16px;
+    color: #fff; background: linear-gradient(135deg, #6dbf58, #3f8a33); box-shadow: 0 6px 16px rgba(63, 138, 51, .3); }
+  .primary:active { transform: scale(.98); }
+
+  #testchip { display: none; margin: 6px auto 0; width: max-content; font-size: 10px; font-weight: 700; letter-spacing: .06em;
+    background: #ffde7a; color: #5a3a00; padding: 3px 8px; border-radius: 6px; }
+  .clean #top, .clean #bar, .clean #float, .clean #testchip { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<header id="top" class="panel">
+  <h1>Το κηπάκι μας</h1>
+  <div id="state">&nbsp;</div>
+  <div id="detail"></div>
+  <div class="meter off" id="meter"><i id="meterFill"></i></div>
+  <div id="testchip">ΔΟΚΙΜΗ · δεν αποθηκεύεται online</div>
+</header>
+
+<div id="float">
+  <div id="hint" class="pill"><span id="hintText"></span><button id="hintX">Άκυρο</button></div>
+  <div id="toast" class="pill"><span id="toastText"></span><button id="toastBtn" hidden></button></div>
+</div>
+
+<nav id="bar" class="panel">
+  <button id="bPlant"><span class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 27V15"/><path d="M16 17c0-5-3.5-8-9-8 0 5 3.5 8 9 8z" fill="#fff"/><path d="M16 14c0-4.5 3-7.5 8.5-7.5 0 4.5-3 7.5-8.5 7.5z" fill="#fff"/><path d="M9.5 27h13"/></svg></span>Φύτεψε</button>
+  <button id="bCut"><span class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="9.5" cy="23" r="4"/><circle cx="22.5" cy="23" r="4"/><path d="M12 20 24 5M20 20 8 5"/></svg></span>Κόψε</button>
+  <button id="bWater"><span class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 13c0-3.6 1.8-5.5 4.3-5.5s4.2 1.9 4.2 5.5"/><path d="M19.5 17.5l6-6.5"/><path d="M24 9l3.5 3.5"/><path d="M6.5 13h14v10.5a2.5 2.5 0 0 1-2.5 2.5H9a2.5 2.5 0 0 1-2.5-2.5z" fill="#fff"/></svg></span>Πότισε</button>
+</nav>
+
+<div id="shade"></div>
+<section id="sheet" aria-hidden="true">
+  <div class="grab"></div>
+  <h2>Τι θα φυτέψεις;</h2>
+  <div id="kinds"></div>
+  <div id="swatches"></div>
+  <button id="go" class="primary">Φύτεψέ το</button>
+</section>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- settings ----------
+  const DB = 'https://runner-88a3c-default-rtdb.europe-west1.firebasedatabase.app';
+  const PATH = 'garden';
+  const q = new URLSearchParams(location.search);
+  const TEST = q.has('test');                                   // test page: nothing goes online
+  const SHIFT = (parseFloat(q.get('hours')) || 0) * 3600e3;     // test: move the clock forward
+  const FORCE_HOUR = q.has('hour') ? parseFloat(q.get('hour')) : null; // test: time of day of the sky
+  const HOUR = 3600e3, THIRSTY = 24 * HOUR, DEAD = 72 * HOUR;   // a day without water: thirsty; 3 days: gone
+  const MAX_FLOWERS = 60;
+  const LEAVE_T = 1.1;
+  const SV = { '.sv': 'timestamp' };
+  const now = () => Date.now() + SHIFT;
+  const $ = (s) => document.querySelector(s);
+  const TAU = Math.PI * 2;
+
+  const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const easeOut = (t) => 1 - (1 - t) ** 3;
+  const easeIn = (t) => t * t;
+  const easeBack = (t) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
+
+  function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+
+  // ---------- colours (everything on the ground is lit by the time of day) ----------
+  let LIGHT = [1, 1, 1];
+  function css(c, k = 1, a = 1) {
+    const r = Math.min(255, c[0] * k * LIGHT[0]) | 0, g = Math.min(255, c[1] * k * LIGHT[1]) | 0, b = Math.min(255, c[2] * k * LIGHT[2]) | 0;
+    return a < 1 ? `rgba(${r},${g},${b},${a})` : `rgb(${r},${g},${b})`;
+  }
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const WHITE = [255, 255, 255], DRY = [168, 128, 82], DEADC = [176, 132, 86];
+  const STEM = [78, 148, 58], STEM_DRY = [146, 132, 70], STEM_DEAD = [170, 146, 98], LEAF = [92, 166, 70];
+
+  // ---------- the flowers ----------
+  function headTulip(g, P) {
+    const c = P.c, s = 1 + P.wilt * 0.28, dead = P.dead > 0.5;
+    g.fillStyle = css(c, 0.7);
+    g.beginPath(); g.moveTo(-8 * s, -5); g.bezierCurveTo(-9 * s, -19, -4, -27, 0, -29); g.bezierCurveTo(4, -27, 9 * s, -19, 8 * s, -5); g.closePath(); g.fill();
+    g.fillStyle = css(c, 0.88);
+    g.beginPath(); g.moveTo(0, 2); g.bezierCurveTo(-12 * s, 1, -14 * s, -15, -9 * s, -27); g.bezierCurveTo(-5, -21, -1, -15, 1, -9); g.closePath(); g.fill();
+    if (dead) return;
+    g.beginPath(); g.moveTo(0, 2); g.bezierCurveTo(12 * s, 1, 14 * s, -15, 9 * s, -27); g.bezierCurveTo(5, -21, 1, -15, -1, -9); g.closePath(); g.fill();
+    g.fillStyle = css(mix(c, WHITE, 0.14));
+    g.beginPath(); g.moveTo(-7, -2); g.bezierCurveTo(-8, -14, -3, -23, 0, -27); g.bezierCurveTo(3, -23, 8, -14, 7, -2); g.bezierCurveTo(4, 3, -4, 3, -7, -2); g.fill();
+    g.strokeStyle = css(mix(c, WHITE, 0.5), 1, 0.55); g.lineWidth = 1.3;
+    g.beginPath(); g.moveTo(-3, -5); g.quadraticCurveTo(-4.5, -14, -1.5, -21); g.stroke();
+  }
+  function headDaisy(g, P) {
+    const c = P.c, n = 13, len = 7 * (1 - 0.22 * P.wilt), dead = P.dead > 0.5;
+    g.strokeStyle = css(c, 0.74); g.lineWidth = 0.6;
+    for (let i = 0; i < n; i++) {
+      if (dead && i % 3) continue;                     // most petals have fallen
+      if (!dead && P.wilt > 0.6 && i % 4 === 1) continue;
+      g.save(); g.rotate(P.f.ph + i * TAU / n);
+      g.fillStyle = css(c, i % 2 ? 1 : 0.93);
+      g.beginPath(); g.ellipse(0, -(4.5 + len), 3.1, len + 0.6, 0, 0, TAU); g.fill(); g.stroke();
+      g.restore();
+    }
+    g.fillStyle = css(dead ? [104, 74, 40] : [242, 186, 36]); g.beginPath(); g.arc(0, 0, 5.2, 0, TAU); g.fill();
+    g.fillStyle = css(dead ? [84, 58, 32] : [214, 150, 24]); g.beginPath(); g.arc(0.8, 0.8, 3.2, 0, TAU); g.fill();
+    g.fillStyle = css(dead ? [130, 96, 56] : [255, 222, 96], 1, 0.9); g.beginPath(); g.arc(-1.5, -1.5, 1.8, 0, TAU); g.fill();
+  }
+  function headRose(g, P) {
+    const c = P.c, dead = P.dead > 0.5;
+    g.translate(0, -7);
+    g.fillStyle = css(P.g);
+    g.beginPath(); g.ellipse(-5, 6, 5, 2, 0.5, 0, TAU); g.fill();
+    g.beginPath(); g.ellipse(5, 6, 5, 2, -0.5, 0, TAU); g.fill();
+    g.fillStyle = css(c, 0.74);
+    for (let i = 0; i < 5; i++) {
+      if (dead && i % 2) continue;
+      const a = i * 1.2566 + 0.35;
+      g.beginPath(); g.arc(Math.cos(a) * 6.5, Math.sin(a) * 5.5, 6.8, 0, TAU); g.fill();
+    }
+    g.fillStyle = css(c, 0.9); g.beginPath(); g.arc(0, 0, 8.2, 0, TAU); g.fill();
+    g.fillStyle = css(c, 1.04); g.beginPath(); g.arc(-0.6, -1, 5.6, 0, TAU); g.fill();
+    g.strokeStyle = css(c, 0.6); g.lineWidth = 1.2; g.lineCap = 'round';
+    g.beginPath();
+    for (let i = 0; i < 39; i++) {
+      const a = i * 0.35, r = 0.5 + a * 0.46, x = Math.cos(a) * r - 0.6, y = Math.sin(a) * r * 0.86 - 1;
+      if (i) g.lineTo(x, y); else g.moveTo(x, y);
+    }
+    g.stroke();
+  }
+  function headSun(g, P) {
+    const c = P.c, n = 18, L = 12 * (1 - 0.25 * P.wilt), dead = P.dead > 0.5;
+    for (let layer = 0; layer < 2; layer++) {
+      g.fillStyle = css(c, layer ? 1 : 0.8);
+      for (let i = 0; i < n; i++) {
+        if (dead && (i + layer) % 3) continue;
+        g.save(); g.rotate((i + (layer ? 0 : 0.5)) * TAU / n);
+        const tip = -8.5 - L - (layer ? 0 : 1.5);
+        g.beginPath(); g.moveTo(-3.3, -8.5); g.quadraticCurveTo(-2.6, -8.5 - L * 0.75, 0, tip); g.quadraticCurveTo(2.6, -8.5 - L * 0.75, 3.3, -8.5); g.closePath(); g.fill();
+        g.restore();
+      }
+    }
+    g.fillStyle = css(dead ? [72, 52, 32] : [96, 60, 26]); g.beginPath(); g.arc(0, 0, 10, 0, TAU); g.fill();
+    g.fillStyle = css(dead ? [92, 70, 46] : [128, 84, 36]); g.beginPath(); g.arc(0, 0, 6.8, 0, TAU); g.fill();
+    g.fillStyle = css([58, 36, 16], 1, 0.75);
+    for (let k = 1; k < 22; k++) { const r = 2.05 * Math.sqrt(k), a = k * 2.39996; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, 0.75, 0, TAU); g.fill(); }
+  }
+  function headPoppy(g, P) {
+    const c = P.c, s = 1 - 0.2 * P.wilt, dead = P.dead > 0.5;
+    g.translate(0, -5);
+    g.fillStyle = css(c, 0.74);
+    g.beginPath(); g.arc(-6, -5, 9 * s, 0, TAU); g.fill();
+    g.beginPath(); g.arc(6, -5, 9 * s, 0, TAU); g.fill();
+    if (!dead) {
+      g.fillStyle = css(c, 0.96);
+      g.beginPath(); g.arc(-5.5, 1.5, 8.6 * s, 0, TAU); g.fill();
+      g.beginPath(); g.arc(5.5, 1.5, 8.6 * s, 0, TAU); g.fill();
+      g.strokeStyle = css(mix(c, WHITE, 0.4), 1, 0.5); g.lineWidth = 1.2;
+      g.beginPath(); g.arc(-5.5, 1.5, 5.5 * s, 3.6, 4.6); g.stroke();
+    }
+    g.fillStyle = css([38, 40, 30]); g.beginPath(); g.arc(0, -1.5, 3.6, 0, TAU); g.fill();
+    g.fillStyle = css([28, 28, 22]);
+    for (let i = 0; i < 9; i++) { const a = i * 0.698; g.beginPath(); g.arc(Math.cos(a) * 5.4, -1.5 + Math.sin(a) * 5.4, 0.85, 0, TAU); g.fill(); }
+    g.fillStyle = css([120, 150, 90]); g.beginPath(); g.arc(0, -1.5, 1.5, 0, TAU); g.fill();
+  }
+  function spikeLav(g, p, P, gh) {
+    if (gh <= 0) return;
+    const n = 11;
+    for (let i = 0; i < n; i++) {
+      if (P.dead > 0.5 && i % 2) continue;
+      const u = 0.58 + 0.42 * (i / (n - 1)), pt = at(p, u), side = i % 2 ? 1 : -1;
+      const sz = (1 - (i / (n - 1)) * 0.45) * gh * (1 - 0.2 * P.wilt);
+      g.save(); g.translate(pt.x, pt.y); g.rotate(pt.a + side * 0.5);
+      g.fillStyle = css(P.c, i % 2 ? 0.86 : 1);
+      g.beginPath(); g.ellipse(side * 1.6, -1, 1.9 * sz + 0.4, 3 * sz + 0.3, 0, 0, TAU); g.fill();
+      g.restore();
+    }
+  }
+
+  // leaves: [where on the stem 0..1, side, length, width, angle from the stem]
+  const ONE_STEM = [[0, 1]];
+  const KINDS = {
+    tulip: { name: 'Τουλίπα', art: 'η', acc: 'την', len: 74, sw: 2.6, hr: 16, hc: -14, head: headTulip,
+      colors: [[232, 57, 74], [245, 124, 160], [255, 204, 58], [150, 92, 226], [255, 244, 238], [255, 140, 66]],
+      leaves: [[0.06, -1, 40, 8, 0.28], [0.12, 1, 34, 7, 0.42]] },
+    daisy: { name: 'Μαργαρίτα', art: 'η', acc: 'τη', len: 68, sw: 2, hr: 19, hc: 0, head: headDaisy,
+      colors: [[255, 255, 255], [255, 196, 216], [216, 198, 255], [255, 234, 140]],
+      leaves: [[0.3, 1, 16, 5, 0.95], [0.5, -1, 14, 4.5, 0.95]] },
+    rose: { name: 'Τριαντάφυλλο', art: 'το', acc: 'το', len: 80, sw: 2.4, hr: 15, hc: -7, head: headRose,
+      colors: [[214, 36, 60], [255, 140, 170], [255, 241, 244], [255, 206, 100], [255, 170, 130], [140, 22, 52]],
+      leaves: [[0.32, 1, 17, 6, 0.9], [0.55, -1, 15, 5.5, 0.9]] },
+    sun: { name: 'Ηλιοτρόπιο', art: 'το', acc: 'το', len: 112, sw: 3.6, hr: 25, hc: 0, head: headSun,
+      colors: [[255, 198, 36], [255, 150, 34], [232, 100, 50]],
+      leaves: [[0.28, 1, 26, 11, 0.95], [0.5, -1, 23, 10, 0.95]] },
+    lav: { name: 'Λεβάντα', art: 'η', acc: 'τη', len: 70, sw: 1.5, hr: 16, hc: 0, hitU: 0.8, spike: spikeLav,
+      colors: [[152, 118, 214], [118, 86, 196], [196, 164, 236]],
+      stems: [[-0.2, 0.86], [0, 1], [0.22, 0.8]], leaves: [[0.08, 1, 18, 2.5, 0.35], [0.06, -1, 16, 2.5, 0.45]] },
+    poppy: { name: 'Παπαρούνα', art: 'η', acc: 'την', len: 86, sw: 1.8, hr: 17, hc: -5, head: headPoppy,
+      colors: [[232, 40, 50], [255, 122, 40], [250, 244, 236], [245, 120, 152]],
+      leaves: [[0.16, 1, 15, 5, 0.8]] },
+  };
+  const KIND_IDS = Object.keys(KINDS);
+  const lower = (k) => `${KINDS[k].acc} ${KINDS[k].name.toLowerCase()}`;   // την τουλίπα
+  const nom = (k) => `${KINDS[k].art} ${KINDS[k].name.toLowerCase()}`;     // η τουλίπα
+
+  // stem: a line that bends more towards the top when it wilts; a dead one folds over
+  const N_SEG = 10;
+  const PTS = Array.from({ length: N_SEG + 1 }, () => ({ x: 0, y: 0, a: 0 }));
+  function stemPoints(L, lean, bend, kink, out) {
+    let x = 0, y = 0;
+    const ds = L / N_SEG;
+    out[0].x = 0; out[0].y = 0;
+    for (let i = 1; i <= N_SEG; i++) {
+      const u = (i - 0.5) / N_SEG;
+      const a = lean * u + bend * Math.pow(u, 2.4) + kink * smooth(0.45, 0.62, u);
+      x += Math.sin(a) * ds; y -= Math.cos(a) * ds;
+      out[i].x = x; out[i].y = y; out[i].a = a;
+    }
+    out[0].a = out[1].a;
+    return out;
+  }
+  function at(p, u) {
+    const f = u * N_SEG, i = Math.min(N_SEG - 1, Math.floor(f)), t = f - i, A = p[i], B = p[i + 1];
+    return { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t, a: A.a + (B.a - A.a) * t };
+  }
+  function drawStem(g, p, w, col, dark) {
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(p[0].x, p[0].y);
+    for (let i = 1; i < N_SEG; i++) g.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
+    g.lineTo(p[N_SEG].x, p[N_SEG].y);
+    g.strokeStyle = dark; g.lineWidth = w + 1.4; g.stroke();
+    g.strokeStyle = col; g.lineWidth = w; g.stroke();
+  }
+  function drawLeaf(g, x, y, ang, len, wid, col, dark, curl) {
+    g.save(); g.translate(x, y); g.rotate(ang);
+    g.beginPath(); g.moveTo(0, 0);
+    g.quadraticCurveTo(wid * 1.1 + curl, -len * 0.45, curl, -len);
+    g.quadraticCurveTo(-wid * 1.1 + curl * 0.6, -len * 0.5, 0, 0);
+    g.fillStyle = col; g.fill();
+    g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(curl * 0.4, -len * 0.5, curl * 0.9, -len * 0.86);
+    g.strokeStyle = dark; g.lineWidth = 0.9; g.stroke();
+    g.restore();
+  }
+
+  let WIND = 0;
+  function drawFlower(g, f, t, still) {
+    const K = KINDS[f.k];
+    const wilt = f.dw, dead = f.dd, gr = f.grow;
+    const gs = easeOut(clamp(gr / 0.75)), gh = gr >= 1 ? 1 : easeBack(clamp((gr - 0.3) / 0.7));
+    if (gs <= 0.001) { f.hr = 0; return; }
+    let sway = 0;
+    if (!still) {
+      sway = (Math.sin(t * 1.3 + f.ph) * 0.045 + WIND) * (1 - 0.6 * wilt) * (1 - dead);
+      if (f.poke) { const d = t - f.poke; if (d < 1.6) sway += Math.sin(d * 13) * 0.2 * Math.exp(-d * 3.2); else f.poke = 0; }
+    }
+    const bend = f.side * wilt * 1.7, kink = f.side * dead * 0.95;
+    const base = K.colors[f.c] || K.colors[0];
+    const petal = mix(mix(base, DRY, wilt * 0.45), DEADC, dead * 0.85);
+    const stemC = mix(mix(STEM, STEM_DRY, wilt * 0.55), STEM_DEAD, dead);
+    const leafC = mix(mix(LEAF, STEM_DRY, wilt * 0.55), STEM_DEAD, dead);
+    const P = { c: petal, g: stemC, wilt, dead, t, f };
+    const U = f.U;
+
+    g.save();
+    g.translate(f.sx, f.sy);
+    g.scale(U, U);
+    if (f.leaveAt) {                                  // cut: it topples over and fades
+      const p = clamp((t - f.leaveAt) / LEAVE_T), q2 = clamp((p - (f.scissors ? 0.28 : 0)) / 0.72);
+      g.rotate(f.side * easeIn(q2) * 1.5);
+      g.globalAlpha = 1 - smooth(0.4, 1, q2);
+    }
+    g.fillStyle = 'rgba(40,25,15,.2)';
+    g.beginPath(); g.ellipse(0, 0, 9 * gs, 2.6 * gs, 0, 0, TAU); g.fill();
+    if (dead > 0.5) {                                 // fallen petals around a dried flower
+      g.fillStyle = css(petal, 0.95);
+      for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(f.fp[i] * 16, 1.5, 3.2, 1.4, f.fp[i] * 2, 0, TAU); g.fill(); }
+    }
+    const stems = K.stems || ONE_STEM;
+    let tipX = 0, tipY = 0, tipA = 0, hitX = 0, hitY = 0, midX = 0, midY = 0;
+    for (let s = 0; s < stems.length; s++) {
+      const off = stems[s][0], lf = stems[s][1];
+      const L = K.len * f.hs * lf * gs * (1 - dead * 0.12);
+      const p = stemPoints(L, f.lean + off + sway, bend, kink, PTS);
+      drawStem(g, p, K.sw, css(stemC), css(stemC, 0.72));
+      if (s === 0) {
+        for (const [u, sd, len, wid, ang] of K.leaves) {
+          const pt = at(p, u), side = sd * f.side;
+          drawLeaf(g, pt.x, pt.y, pt.a + side * (ang + wilt * 0.75 + dead * 0.45), len * Math.min(1, gs * 1.2) * (1 - dead * 0.15),
+            wid, css(leafC), css(leafC, 0.7), side * (1.5 + wilt * 5));
+        }
+      }
+      if (K.spike) K.spike(g, p, P, gh);
+      if (s === stems.length >> 1) {
+        tipX = p[N_SEG].x; tipY = p[N_SEG].y; tipA = p[N_SEG].a;
+        const m = at(p, 0.6); midX = m.x; midY = m.y;
+        if (K.hitU) { const h = at(p, K.hitU); hitX = h.x; hitY = h.y; }
+      }
+    }
+    const hsz = gh * (1 - 0.12 * wilt - 0.12 * dead);
+    if (K.head && gh > 0) {
+      g.save(); g.translate(tipX, tipY); g.rotate(tipA); g.scale(hsz, hsz);
+      K.head(g, P);
+      g.restore();
+    }
+    g.restore();
+    // where the head is on the screen, for taps and butterflies
+    if (!K.hitU) { hitX = tipX - K.hc * hsz * Math.sin(tipA); hitY = tipY + K.hc * hsz * Math.cos(tipA); }
+    f.hx = f.sx + hitX * U; f.hy = f.sy + hitY * U;
+    f.tx = f.sx + tipX * U; f.ty = f.sy + tipY * U; f.mx = f.sx + midX * U; f.my = f.sy + midY * U;
+    f.hr = Math.max(K.hr * hsz * U + 6, 20);
+  }
+
+  // ---------- garden state ----------
+  let remote = {};                  // what is in the database: id -> {k, c, x, y, p, w}
+  const vis = new Map();            // what is drawn: id -> flower
+  let order = [];                   // drawn back to front
+  let clock = 0;
+
+  function valid(d) {
+    return d && typeof d === 'object' && KINDS[d.k] && Number.isFinite(d.x) && Number.isFinite(d.y) && Number.isFinite(d.w) && Number.isFinite(d.p);
+  }
+  function makeVis(id, d) {
+    const r = rng(hashStr(id));     // same look on every phone
+    return { id, k: d.k, c: d.c | 0, x: d.x, y: d.y, p: d.p, w: d.w,
+      lean: (r() - 0.5) * 0.24, side: r() < 0.5 ? -1 : 1, ph: r() * TAU, hs: 0.9 + r() * 0.2, fp: [r() * 2 - 1, r() * 2 - 1, r() * 2 - 1],
+      dw: 0, dd: 0, grow: 1, born: 0, leaveAt: 0, scissors: false, poke: 0, sx: 0, sy: 0, U: 1, hx: 0, hy: 0, hr: 0, oldW: 0, reviveAt: 0 };
+  }
+  function targetOf(age) { return age >= DEAD ? [1, 1] : [clamp((age - THIRSTY) / (DEAD - THIRSTY)), 0]; }
+  function ageOf(f, t) { return Math.max(0, now() - (f.reviveAt && t < f.reviveAt ? f.oldW : f.w)); }
+  function sortOrder() { order = [...vis.values()].sort((a, b) => a.y - b.y || a.x - b.x); }
+
+  function reconcile(grow) {
+    clock = performance.now() / 1000;
+    let added = 0;
+    for (const [id, d] of Object.entries(remote)) {
+      if (!valid(d)) continue;
+      let f = vis.get(id);
+      if (!f || f.leaveAt) {
+        f = makeVis(id, d);
+        const tw = targetOf(Math.max(0, now() - d.w)); f.dw = tw[0]; f.dd = tw[1];
+        if (grow) { f.grow = 0; f.born = clock + (grow === 'intro' ? 0.2 + added * 0.09 : 0); added++; }
+        vis.set(id, f); placeVis(f);
+      } else {
+        f.w = d.w; f.p = d.p;
+        if (f.k !== d.k || f.c !== (d.c | 0) || f.x !== d.x || f.y !== d.y) { f.k = d.k; f.c = d.c | 0; f.x = d.x; f.y = d.y; placeVis(f); }
+      }
+    }
+    for (const f of vis.values()) if (!f.leaveAt && !valid(remote[f.id])) f.leaveAt = clock;
+    sortOrder();
+  }
+
+  // ---------- saving: Firebase (shared by everyone with the link) ----------
+  let es = null, pollTimer = 0, synced = false, failures = 0, connIssue = false, hadCache = false, cacheTimer = 0;
+  const CACHE = TEST ? 'kipaki_test' : 'kipaki_cache';
+  function saveCache() {
+    clearTimeout(cacheTimer);
+    cacheTimer = setTimeout(() => { try { localStorage.setItem(CACHE, JSON.stringify(remote)); } catch (e) { /* private mode */ } }, 250);
+  }
+  function loadCache() {
+    try { const d = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (d && typeof d === 'object') { remote = d; return true; } } catch (e) { /* ignore */ }
+    return false;
+  }
+  async function send(method, path, body) {
+    if (TEST) { saveCache(); return true; }
+    saveCache();
+    try {
+      const res = await fetch(`${DB}/${path}.json`, {
+        method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!res.ok) throw new Error(res.status);
+      return true;
+    } catch (e) {
+      toast('Δεν αποθηκεύτηκε 😕 Έλεγξε το ίντερνετ και ξαναδοκίμασε.');
+      fetchOnce();
+      return false;
+    }
+  }
+  function setAt(segs, v) {
+    if (!segs.length) { remote = v && typeof v === 'object' ? v : {}; return; }
+    let o = remote;
+    for (let i = 0; i < segs.length - 1; i++) { if (!o[segs[i]] || typeof o[segs[i]] !== 'object') o[segs[i]] = {}; o = o[segs[i]]; }
+    const last = segs[segs.length - 1];
+    if (v === null) delete o[last]; else o[last] = v;
+  }
+  function gotData() {
+    const first = !synced;
+    synced = true; failures = 0; connIssue = false;
+    reconcile(first && !hadCache ? 'intro' : true);
+    saveCache();
+  }
+  function onStream(e, isPatch) {
+    let msg;
+    try { msg = JSON.parse(e.data); } catch (err) { return; }
+    if (!msg || typeof msg.path !== 'string') return;
+    const segs = msg.path.split('/').filter(Boolean);
+    if (isPatch) { for (const [k, v] of Object.entries(msg.data || {})) setAt(segs.concat(k.split('/').filter(Boolean)), v); }
+    else setAt(segs, msg.data);
+    gotData();
+  }
+  function connect() {
+    if (TEST) return;
+    if (es) { es.close(); es = null; }
+    if (!('EventSource' in window)) { poll(); return; }
+    es = new EventSource(`${DB}/${PATH}.json`);
+    es.addEventListener('put', (e) => onStream(e, false));
+    es.addEventListener('patch', (e) => onStream(e, true));
+    es.addEventListener('cancel', () => { es.close(); es = null; connIssue = true; poll(); });
+    es.onerror = () => { if (++failures > 3) { connIssue = true; if (es) { es.close(); es = null; } poll(); } };
+  }
+  async function fetchOnce() {
+    if (TEST) return;
+    try {
+      const res = await fetch(`${DB}/${PATH}.json`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(res.status);
+      const d = await res.json();
+      remote = d && typeof d === 'object' ? d : {};
+      gotData();
+    } catch (e) { connIssue = true; }
+  }
+  async function poll() {
+    clearTimeout(pollTimer);
+    await fetchOnce();
+    pollTimer = setTimeout(poll, 15000);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || TEST) return;
+    if (!es || es.readyState === 2) connect();
+  });
+
+  // ---------- actions ----------
+  let mode = 'idle', watering = null;
+  const pick = { k: 'tulip', c: {} };
+
+  function liveFlowers() { return order.filter((f) => !f.leaveAt); }
+
+  function plant(k, c, x, y) {
+    if (liveFlowers().length >= MAX_FLOWERS) { toast('Ο κήπος γέμισε! Κόψε κάποιο για να χωρέσει καινούργιο.'); return; }
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const ts = now();
+    x = Math.round(x * 1e4) / 1e4; y = Math.round(y * 1e4) / 1e4;
+    remote[id] = { k, c, x, y, p: ts, w: ts };
+    reconcile(true);
+    send('PUT', `${PATH}/${id}`, { k, c, x, y, p: SV, w: SV });
+    toast(`Φυτεύτηκε ${nom(k)} 🌱 Μην ξεχάσεις το νερό!`);
+  }
+
+  function cut(f) {
+    const saved = { ...remote[f.id] };
+    f.scissors = true;
+    delete remote[f.id];
+    reconcile(false);
+    f.scissors = true;
+    send('DELETE', `${PATH}/${f.id}`);
+    toast(`Κόπηκε ${nom(f.k)} ✂️`, 'Αναίρεση', () => {
+      if (!valid(saved)) return;
+      remote[f.id] = saved;
+      reconcile(true);
+      send('PUT', `${PATH}/${f.id}`, saved);
+    });
+  }
+
+  function water() {
+    if (watering) return;
+    const n = now(), t = clock;
+    const list = liveFlowers(), alive = list.filter((f) => n - f.w < DEAD), deadN = list.length - alive.length;
+    if (!alive.length) {
+      toast(deadN ? 'Αυτά ξεράθηκαν και το νερό δεν τα σώζει πια 🥀 Κόψ’ τα και φύτεψε καινούργια.' : 'Δεν υπάρχει λουλούδι ακόμα. Φύτεψε πρώτα ένα 🌱');
+      return;
+    }
+    setMode('idle');
+    const dur = 2.6, left = bed.cx - bed.frontW / 2 - 40, width = bed.frontW + 80;
+    for (const f of alive) {
+      f.oldW = f.w; f.reviveAt = t + 0.25 + clamp((f.sx - left) / width) * dur;
+      f.w = n; remote[f.id].w = n;
+    }
+    watering = { t0: t, dur, drops: [], splashes: [], deadN, n: alive.length, acc: 0 };
+    setBusy(true);
+    const body = {};
+    for (const f of alive) body[`${f.id}/w`] = SV;
+    send('PATCH', PATH, body);
+  }
+  function wateringDone() {
+    const w = watering;
+    watering = null; setBusy(false);
+    let msg = w.n === 1 ? 'Ποτίστηκε! 💧 Ξαναπότισέ το αύριο.' : 'Ποτίστηκαν! 💧 Ξαναπότισέ τα αύριο.';
+    if (w.deadN) msg += w.deadN === 1 ? ' Ένα ξεράθηκε και δεν σώζεται, κόψ’ το.' : ` ${w.deadN} ξεράθηκαν και δεν σώζονται, κόψ’ τα.`;
+    toast(msg);
+  }
+
+  function info(f) {
+    const K = KINDS[f.k], age = Math.max(0, now() - f.w);
+    if (age >= DEAD) toast(`${K.name}: ξεράθηκε 🥀 Δεν σώζεται πια, μπορείς να ${K.acc === 'τη' ? 'την' : K.acc} κόψεις.`);
+    else if (age >= THIRSTY) toast(`${K.name}: διψάει! 💧 Αν δεν ποτιστεί, ξεραίνεται ${inT(DEAD - age)}.`);
+    else toast(`${K.name}: ποτίστηκε ${ago(age)} 💧`);
+  }
+
+  // ---------- Greek times ----------
+  function dur(ms) {
+    const m = Math.round(ms / 60000);
+    if (m < 1) return '';
+    if (m < 60) return m === 1 ? '1 λεπτό' : `${m} λεπτά`;
+    const h = Math.round(ms / HOUR);
+    if (h < 48) return h === 1 ? '1 ώρα' : `${h} ώρες`;
+    const d = Math.floor(ms / (24 * HOUR));
+    return d === 1 ? '1 μέρα' : `${d} μέρες`;
+  }
+  const ago = (ms) => (dur(ms) ? `πριν από ${dur(ms)}` : 'μόλις τώρα');
+  const inT = (ms) => (dur(ms) ? `σε ${dur(ms)}` : 'σε λίγο');
+
+  // ---------- the page around the garden ----------
+  const toastEl = $('#toast'), toastText = $('#toastText'), toastBtn = $('#toastBtn');
+  let toastTimer = 0;
+  function toast(msg, action, fn) {
+    toastText.textContent = msg;
+    if (action) { toastBtn.textContent = action; toastBtn.hidden = false; toastBtn.onclick = () => { hideToast(); fn(); }; }
+    else { toastBtn.hidden = true; toastBtn.onclick = null; }
+    toastEl.classList.remove('show'); void toastEl.offsetWidth; toastEl.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, action ? 6500 : 4200);
+  }
+  function hideToast() { toastEl.classList.remove('show'); }
+
+  function setMode(m) {
+    mode = m;
+    $('#bPlant').classList.toggle('on', m === 'plant');
+    $('#bCut').classList.toggle('on', m === 'cut');
+    const hint = $('#hint');
+    if (m === 'idle') { hint.classList.remove('show'); return; }
+    $('#hintText').textContent = m === 'plant' ? `Πάτα στο χώμα, εκεί που θες ${lower(pick.k)}` : 'Πάτα το λουλούδι που θες να κόψεις ✂️';
+    hint.classList.remove('show'); void hint.offsetWidth; hint.classList.add('show');
+    hideToast();
+  }
+  function setBusy(b) { for (const id of ['#bPlant', '#bCut', '#bWater']) $(id).disabled = b; }
+
+  let lastState = '', lastDetail = '';
+  function updateStatus() {
+    const n = now(), list = liveFlowers();
+    let state, detail, level = -1, cls = '';
+    if (!list.length) { state = 'Άδειο ακόμα'; detail = 'Πάτα «Φύτεψε» για το πρώτο λουλούδι 🌱'; }
+    else {
+      let maxAge = -1, dead = 0;
+      for (const f of list) { const a = Math.max(0, n - f.w); if (a >= DEAD) dead++; else if (a > maxAge) maxAge = a; }
+      const alive = list.length - dead, one = alive === 1;
+      if (!alive) { state = list.length === 1 ? 'Ξεράθηκε 🥀' : 'Ξεράθηκαν 🥀'; detail = list.length === 1 ? 'Κόψ’ το και φύτεψε καινούργιο' : 'Κόψ’ τα και φύτεψε καινούργια'; }
+      else {
+        level = 1 - maxAge / DEAD;
+        if (maxAge < THIRSTY) { state = one ? 'Ποτισμένο 💧' : 'Ποτισμένα 💧'; detail = `${ago(maxAge)} · ξανά νερό ${inT(THIRSTY - maxAge)}`; }
+        else {
+          state = one ? 'Διψάει! Πότισέ το 💧' : 'Διψάνε! Πότισέ τα 💧';
+          detail = `αλλιώς ${one ? 'ξεραίνεται' : 'ξεραίνονται'} ${inT(DEAD - maxAge)}`;
+          cls = maxAge >= 48 * HOUR ? 'bad' : 'warn';
+        }
+        if (dead) detail += ` · ${dead === 1 ? '1 ξεράθηκε' : `${dead} ξεράθηκαν`}`;
+      }
+    }
+    if (connIssue && !synced) detail = 'Δεν συνδέεται ο κήπος… δοκίμασε ξανά σε λίγο';
+    if (state !== lastState) { $('#state').textContent = state; lastState = state; }
+    if (detail !== lastDetail) { $('#detail').textContent = detail; lastDetail = detail; }
+    const meter = $('#meter');
+    meter.className = `meter ${level < 0 ? 'off' : cls}`;
+    if (level >= 0) $('#meterFill').style.width = `${Math.max(4, level * 100).toFixed(1)}%`;
+  }
+
+  // plant sheet
+  const sheet = $('#sheet'), shade = $('#shade'), kindsEl = $('#kinds'), swEl = $('#swatches');
+  function openSheet() { setMode('idle'); refreshSheet(); sheet.classList.add('show'); shade.classList.add('show'); sheet.setAttribute('aria-hidden', 'false'); }
+  function closeSheet() { sheet.classList.remove('show'); shade.classList.remove('show'); sheet.setAttribute('aria-hidden', 'true'); }
+  function buildSheet() {
+    for (const k of KIND_IDS) {
+      pick.c[k] = Math.floor(Math.random() * KINDS[k].colors.length);
+      const b = document.createElement('button');
+      b.className = 'kind'; b.dataset.k = k;
+      const c = document.createElement('canvas'); c.width = 132; c.height = 156;
+      const s = document.createElement('span'); s.textContent = KINDS[k].name;
+      b.append(c, s);
+      b.addEventListener('click', () => { pick.k = k; refreshSheet(); });
+      kindsEl.append(b);
+    }
+  }
+  function refreshSheet() {
+    for (const b of kindsEl.children) {
+      const k = b.dataset.k;
+      b.classList.toggle('sel', k === pick.k);
+      drawPreview(b.querySelector('canvas'), k, pick.c[k]);
+    }
+    swEl.innerHTML = '';
+    KINDS[pick.k].colors.forEach((col, i) => {
+      const s = document.createElement('button');
+      s.className = 'sw' + (i === pick.c[pick.k] ? ' sel' : '');
+      s.style.background = `rgb(${col.join(',')})`;
+      s.setAttribute('aria-label', `χρώμα ${i + 1}`);
+      s.addEventListener('click', () => { pick.c[pick.k] = i; refreshSheet(); });
+      swEl.append(s);
+    });
+  }
+  function drawPreview(canvas, k, c) {
+    const g = canvas.getContext('2d'), K = KINDS[k];
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height);
+    const U = Math.min((canvas.height - 14) / (K.len + K.hr * 1.7 + 4), (canvas.width - 8) / (K.hr * 2.4 + 30));
+    const f = { k, c, sx: canvas.width / 2, sy: canvas.height - 8, U, lean: 0, side: 1, ph: 0.3, hs: 1, fp: [0, 0, 0],
+      dw: 0, dd: 0, grow: 1, leaveAt: 0, poke: 0 };
+    const saved = LIGHT; LIGHT = [1, 1, 1];
+    drawFlower(g, f, 0, true);
+    LIGHT = saved;
+  }
+
+  // ---------- scene layout ----------
+  const cv = $('#scene'), ctx = cv.getContext('2d');
+  const skyC = document.createElement('canvas'), groundC = document.createElement('canvas');
+  let W = 0, H = 0, dpr = 1;
+  const bed = { cx: 0, top: 0, bottom: 0, depth: 0, backW: 0, frontW: 0, unit: 1, horizon: 0, face: 0, skyTop: 0 };
+
+  function placeVis(f) {
+    const half = lerp(bed.backW, bed.frontW, f.y) / 2;
+    f.sx = bed.cx + (f.x - 0.5) * 2 * half;
+    f.sy = bed.top + f.y * bed.depth;
+    f.U = bed.unit * lerp(0.62, 1, f.y);
+  }
+  function bedPoint(x, y) {
+    const v = (y - bed.top) / bed.depth;
+    if (v < -0.05 || v > 1.06) return null;
+    const vv = clamp(v, 0.02, 1), half = lerp(bed.backW, bed.frontW, vv) / 2, u = 0.5 + (x - bed.cx) / (2 * half);
+    if (u < -0.01 || u > 1.01) return null;
+    return { x: clamp(u, 0.04, 0.96), y: vv };
+  }
+
+  let stars = [], specks = [], blades = [], tufts = [], clouds = [], flies = [];
+  function layout() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    cv.width = skyC.width = groundC.width = Math.round(W * dpr);
+    cv.height = skyC.height = groundC.height = Math.round(H * dpr);
+    const barTop = document.body.classList.contains('clean') ? H : $('#bar').getBoundingClientRect().top;
+    const topBottom = document.body.classList.contains('clean') ? 0 : $('#top').getBoundingClientRect().bottom;
+    document.documentElement.style.setProperty('--above', `${Math.round(H - barTop + 10)}px`);
+    bed.face = clamp(H * 0.022, 9, 18);
+    bed.bottom = barTop - bed.face - 12;
+    bed.depth = Math.max(60, Math.min(clamp(H * 0.34, 110, 400), bed.bottom - Math.max(H * 0.4, topBottom + 80)));
+    if (document.body.classList.contains('clean')) bed.depth = Math.min(H * 0.52, bed.bottom - H * 0.3);   // the link preview picture
+    bed.top = bed.bottom - bed.depth;
+    bed.horizon = bed.top - clamp(H * 0.05, 16, 48);
+    bed.frontW = Math.min(W * 0.94, 1000, document.body.classList.contains('clean') ? H * 1.5 : 1e9);
+    bed.backW = bed.frontW * 0.8;
+    bed.cx = W / 2;
+    bed.unit = bed.depth * 0.0062;
+    bed.skyTop = topBottom + 34;
+    for (const f of vis.values()) placeVis(f);
+
+    const r = rng(7);
+    stars = Array.from({ length: Math.round(W * H / 5000) }, () => ({ x: r(), y: r(), r: 0.4 + r() * 1.2, a: 0.4 + r() * 0.6 }));
+    specks = Array.from({ length: Math.round(bed.frontW * bed.depth / 380) }, () => ({ u: r(), v: r(), d: r() < 0.6, s: 0.6 + r() }));
+    blades = Array.from({ length: Math.round(W * (H - bed.horizon) / 700) }, () => ({ x: r() * W, y: bed.horizon + 6 + r() * (H - bed.horizon), h: 3 + r() * 5, l: r() < 0.5, c: r() < 0.035 ? (r() < 0.5 ? 1 : 2) : 0 }));
+    tufts = Array.from({ length: 16 }, (_, i) => ({ side: i % 2 ? 1 : -1, v: r(), n: 4 + (r() * 4 | 0), s: 0.7 + r() * 0.6 }));
+    clouds = Array.from({ length: Math.max(3, Math.round(W / 260)) }, () => ({ x: r() * (W + 300) - 150, y: r(), s: 0.6 + r() * 0.7, v: 3 + r() * 6, blobs: Array.from({ length: 5 }, () => [r(), r()]) }));
+    flies = Array.from({ length: 10 }, () => ({ x: r() * W, y: bed.horizon + r() * (H - bed.horizon) * 0.7, p: r() * TAU, s: 0.4 + r() * 0.8 }));
+    skyKey = '';
+  }
+
+  // ---------- sky by the real time of day (sunrise and sunset for Greece) ----------
+  const SKY = {
+    night:   { top: [12, 20, 52],    bot: [40, 54, 98],    light: [0.44, 0.5, 0.74], night: 1 },
+    predawn: { top: [34, 42, 90],    bot: [120, 98, 144],  light: [0.62, 0.6, 0.78], night: 0.75 },
+    dawn:    { top: [110, 146, 206], bot: [252, 200, 168], light: [1, 0.9, 0.84],    night: 0.12 },
+    morning: { top: [104, 176, 232], bot: [206, 234, 248], light: [1, 1, 0.98],      night: 0 },
+    day:     { top: [88, 166, 230],  bot: [194, 229, 248], light: [1, 1, 1],         night: 0 },
+    after:   { top: [100, 160, 222], bot: [246, 222, 184], light: [1, 0.96, 0.9],    night: 0 },
+    sunset:  { top: [78, 94, 160],   bot: [248, 166, 122], light: [1, 0.82, 0.74],   night: 0.1 },
+    dusk:    { top: [38, 46, 100],   bot: [142, 108, 156], light: [0.64, 0.6, 0.8],  night: 0.6 },
+  };
+  function sunTimes(d) {
+    const doy = (d - new Date(d.getFullYear(), 0, 0)) / 864e5;
+    const decl = -23.44 * Math.cos(TAU / 365 * (doy + 10)) * Math.PI / 180, lat = 38 * Math.PI / 180;
+    const cosH = (Math.sin(-0.833 * Math.PI / 180) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
+    const half = Math.acos(clamp(cosH, -1, 1)) * 180 / Math.PI / 15;
+    const noon = 12 - 23.7 / 15 - d.getTimezoneOffset() / 60;
+    return { sr: noon - half, ss: noon + half, noon };
+  }
+  let sky = null, skyKey = '';
+  function skyAt(h, st) {
+    const { sr, ss, noon } = st;
+    const K = [[sr - 1.6, 'night'], [sr - 0.6, 'predawn'], [sr + 0.4, 'dawn'], [sr + 1.8, 'morning'], [noon, 'day'],
+      [ss - 1.8, 'after'], [ss - 0.15, 'sunset'], [ss + 0.6, 'dusk'], [ss + 1.5, 'night']];
+    let a = SKY.night, b = SKY.night, t = 0;
+    for (let i = 0; i < K.length - 1; i++) {
+      if (h >= K[i][0] && h < K[i + 1][0]) { a = SKY[K[i][1]]; b = SKY[K[i + 1][1]]; t = (h - K[i][0]) / (K[i + 1][0] - K[i][0]); break; }
+    }
+    return { top: mix(a.top, b.top, t), bot: mix(a.bot, b.bot, t), light: mix(a.light, b.light, t), night: lerp(a.night, b.night, t),
+      sunF: (h - sr) / (ss - sr), moonF: (((h - ss) % 24) + 24) % 24 / (24 - (ss - sr)) };
+  }
+  function paintBackground() {
+    const d = new Date(now());
+    const h = FORCE_HOUR ?? d.getHours() + d.getMinutes() / 60;
+    const key = `${Math.round(h * 30)}|${W}|${H}`;
+    if (key === skyKey) return;
+    skyKey = key;
+    sky = skyAt(h, sunTimes(d));
+    LIGHT = sky.light;
+    paintSky(skyC.getContext('2d'));
+    paintGround(groundC.getContext('2d'));
+    document.querySelector('meta[name=theme-color]').content = css(sky.top);
+  }
+
+  function paintSky(g) {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const keep = LIGHT; LIGHT = [1, 1, 1];
+    const gr = g.createLinearGradient(0, 0, 0, bed.horizon + 20);
+    gr.addColorStop(0, css(sky.top)); gr.addColorStop(1, css(sky.bot));
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    if (sky.night > 0.05) {
+      for (const s of stars) { g.fillStyle = `rgba(255,255,236,${(s.a * sky.night).toFixed(3)})`; g.beginPath(); g.arc(s.x * W, s.y * bed.horizon, s.r, 0, TAU); g.fill(); }
+    }
+    const R = clamp(Math.min(W, H) * 0.045, 14, 30);
+    const arcH = Math.max(40, bed.horizon - bed.skyTop - R);
+    if (sky.sunF > -0.06 && sky.sunF < 1.06) {
+      const f = clamp(sky.sunF, -0.06, 1.06), x = W * (0.12 + 0.76 * f), y = bed.horizon - Math.sin(Math.PI * clamp(f)) * arcH + R * 0.4;
+      const low = 1 - Math.sin(Math.PI * clamp(f));
+      const glow = g.createRadialGradient(x, y, R * 0.6, x, y, R * 4);
+      glow.addColorStop(0, `rgba(255,236,180,${0.55 - low * 0.15})`); glow.addColorStop(1, 'rgba(255,236,180,0)');
+      g.fillStyle = glow; g.fillRect(x - R * 4, y - R * 4, R * 8, R * 8);
+      g.fillStyle = css(mix([255, 246, 214], [255, 170, 110], low * 0.8)); g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+    } else if (sky.moonF > 0 && sky.moonF < 1) {
+      const f = sky.moonF, x = W * (0.15 + 0.7 * f), y = bed.horizon - Math.sin(Math.PI * f) * arcH * 0.92 + R;
+      const glow = g.createRadialGradient(x, y, R * 0.5, x, y, R * 3.5);
+      glow.addColorStop(0, 'rgba(230,236,255,.35)'); glow.addColorStop(1, 'rgba(230,236,255,0)');
+      g.fillStyle = glow; g.fillRect(x - R * 4, y - R * 4, R * 8, R * 8);
+      g.fillStyle = css([248, 244, 226]); g.beginPath(); g.arc(x, y, R * 0.85, 0, TAU); g.fill();
+      g.fillStyle = css(mix(sky.top, sky.bot, clamp(y / bed.horizon))); g.beginPath(); g.arc(x + R * 0.42, y - R * 0.2, R * 0.78, 0, TAU); g.fill();
+    }
+    LIGHT = keep;
+  }
+
+  function hillY(x, base, amp, freq, ph) { return base - amp * (0.55 + 0.3 * Math.sin(x * freq + ph) + 0.15 * Math.sin(x * freq * 2.7 + ph * 1.7)); }
+  function hill(g, base, amp, freq, ph, col) {
+    g.beginPath(); g.moveTo(0, H); g.lineTo(0, hillY(0, base, amp, freq, ph));
+    for (let x = 8; x <= W + 8; x += 8) g.lineTo(x, hillY(x, base, amp, freq, ph));
+    g.lineTo(W, H); g.closePath(); g.fillStyle = col; g.fill();
+  }
+  function bedXY(u, v) { return [bed.cx + (u - 0.5) * lerp(bed.backW, bed.frontW, v), bed.top + v * bed.depth]; }
+  function bedPath(g, grow = 0) {
+    const pts = [[bed.cx - bed.backW / 2 - grow, bed.top - grow], [bed.cx + bed.backW / 2 + grow, bed.top - grow],
+      [bed.cx + bed.frontW / 2 + grow, bed.bottom + grow], [bed.cx - bed.frontW / 2 - grow, bed.bottom + grow]];
+    const r = clamp(bed.depth * 0.06, 8, 18);
+    g.beginPath();
+    g.moveTo((pts[3][0] + pts[0][0]) / 2, (pts[3][1] + pts[0][1]) / 2);
+    for (let i = 0; i < 4; i++) { const p = pts[i], nx = pts[(i + 1) % 4]; g.arcTo(p[0], p[1], nx[0], nx[1], r); }
+    g.closePath();
+  }
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+
+  function paintGround(g) {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const hz = bed.horizon, amp = clamp(H * 0.07, 26, 70);
+    // hills and a few round trees
+    hill(g, hz + 4, amp, 4.6 / Math.max(W, 600) * 1.2, 1.3, css([158, 206, 148]));
+    const trees = [0.07, 0.83, 0.91];
+    for (const tx of trees) {
+      const x = tx * W, y = hillY(x, hz + 4, amp, 4.6 / Math.max(W, 600) * 1.2, 1.3) + 3, s = amp * 0.36;
+      g.fillStyle = css([120, 92, 64]); g.fillRect(x - s * 0.09, y - s * 0.8, s * 0.18, s * 0.8);
+      g.fillStyle = css([98, 160, 88]);
+      for (const [dx, dy, rr] of [[0, -1.25, 0.62], [-0.42, -0.9, 0.48], [0.42, -0.92, 0.5]]) { g.beginPath(); g.arc(x + dx * s, y + dy * s, rr * s, 0, TAU); g.fill(); }
+      g.fillStyle = css([124, 184, 104]); g.beginPath(); g.arc(x - s * 0.15, y - s * 1.42, s * 0.28, 0, TAU); g.fill();
+    }
+    hill(g, hz + 6, amp * 0.5, 9 / Math.max(W, 600) * 1.2, 4.1, css([130, 192, 112]));
+    // meadow
+    const m = g.createLinearGradient(0, hz, 0, H);
+    m.addColorStop(0, css([134, 198, 106])); m.addColorStop(1, css([86, 158, 72]));
+    g.fillStyle = m; g.fillRect(0, hz, W, H - hz);
+    g.lineCap = 'round';
+    for (const b of blades) {
+      const s = 0.6 + (b.y - hz) / (H - hz) * 0.9;
+      if (b.c) { g.fillStyle = css(b.c === 1 ? [255, 255, 250] : [255, 214, 90]); g.beginPath(); g.arc(b.x, b.y, 1.5 * s, 0, TAU); g.fill(); continue; }
+      g.strokeStyle = css(b.l ? [160, 214, 120] : [72, 138, 58], 1, 0.55); g.lineWidth = 1.1 * s;
+      g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x + (b.l ? 1.5 : -1.5) * s, b.y - b.h * s); g.stroke();
+    }
+    // picket fence behind the planter
+    const ph = clamp(H * 0.042, 16, 36), pw = ph * 0.3, gap = pw * 1.75, fy = hz + ph * 0.25;
+    g.fillStyle = css([226, 216, 198]);
+    g.fillRect(0, fy - ph * 0.78, W, ph * 0.12); g.fillRect(0, fy - ph * 0.36, W, ph * 0.12);
+    for (let x = -pw; x < W + pw; x += pw + gap) {
+      g.fillStyle = css([250, 244, 232]);
+      g.beginPath(); g.moveTo(x, fy); g.lineTo(x, fy - ph * 0.85); g.lineTo(x + pw / 2, fy - ph); g.lineTo(x + pw, fy - ph * 0.85); g.lineTo(x + pw, fy); g.closePath(); g.fill();
+      g.fillStyle = css([214, 204, 186]); g.fillRect(x + pw * 0.72, fy - ph * 0.86, pw * 0.28, ph * 0.86);
+    }
+    g.fillStyle = 'rgba(40,70,30,.14)'; g.fillRect(0, fy - 1, W, 4);
+
+    // planter: shadow, wooden front, soil, rim
+    const s = bed.unit;
+    g.fillStyle = 'rgba(30,50,20,.22)';
+    g.beginPath(); g.ellipse(bed.cx, bed.bottom + bed.face + 3, bed.frontW * 0.52, 9 + bed.face * 0.4, 0, 0, TAU); g.fill();
+    const FLx = bed.cx - bed.frontW / 2, FRx = bed.cx + bed.frontW / 2;
+    g.fillStyle = css([140, 96, 58]);
+    g.beginPath(); g.moveTo(FLx, bed.bottom - 6); g.lineTo(FRx, bed.bottom - 6); g.lineTo(FRx - 3, bed.bottom + bed.face); g.lineTo(FLx + 3, bed.bottom + bed.face); g.closePath(); g.fill();
+    g.strokeStyle = css([106, 70, 42]); g.lineWidth = 1.5;
+    for (let x = FLx + 80; x < FRx - 30; x += 110) { g.beginPath(); g.moveTo(x, bed.bottom + 2); g.lineTo(x, bed.bottom + bed.face - 1); g.stroke(); }
+    g.fillStyle = css([106, 70, 42], 1, 0.6); g.fillRect(FLx + 3, bed.bottom + bed.face * 0.55, bed.frontW - 6, 1.2);
+
+    bedPath(g);
+    const sg = g.createLinearGradient(0, bed.top, 0, bed.bottom);
+    sg.addColorStop(0, css([112, 76, 50])); sg.addColorStop(1, css([94, 61, 39]));
+    g.fillStyle = sg; g.fill();
+    g.save(); g.clip();
+    for (let i = 1; i <= 5; i++) {                    // furrows
+      const v = i / 6, [x0, y0] = bedXY(0, v), [x1] = bedXY(1, v), sag = 3 * lerp(0.6, 1, v);
+      g.strokeStyle = css([72, 46, 28], 1, 0.35); g.lineWidth = 2.2 * lerp(0.6, 1, v) * s;
+      g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(bed.cx, y0 + sag, x1, y0); g.stroke();
+      g.strokeStyle = css([150, 108, 72], 1, 0.25); g.lineWidth = 1.2 * s;
+      g.beginPath(); g.moveTo(x0, y0 + 2.5 * s); g.quadraticCurveTo(bed.cx, y0 + sag + 2.5 * s, x1, y0 + 2.5 * s); g.stroke();
+    }
+    for (const p of specks) {
+      const [x, y] = bedXY(p.u, p.v), r = p.s * lerp(0.6, 1, p.v) * s;
+      g.fillStyle = p.d ? css([70, 44, 26], 1, 0.5) : css([158, 118, 82], 1, 0.45);
+      g.beginPath(); g.ellipse(x, y, r * 1.3, r * 0.8, 0, 0, TAU); g.fill();
+    }
+    g.restore();
+    bedPath(g);
+    g.lineWidth = clamp(bed.depth * 0.03, 5, 10); g.strokeStyle = css([168, 120, 76]); g.stroke();
+    g.lineWidth = 1.4; g.strokeStyle = css([210, 166, 112]); g.stroke();
+    // grass tufts along the sides of the planter
+    for (const tf of tufts) {
+      const v = tf.v, [x, y] = bedXY(tf.side > 0 ? 1 : 0, v), sc = lerp(0.6, 1, v) * tf.s * s * 1.4;
+      const ox = x + tf.side * (6 + 4 * sc);
+      for (let k = 0; k < tf.n; k++) {
+        const a = (k / (tf.n - 1) - 0.5) * 1.2 + tf.side * 0.15;
+        g.strokeStyle = css(k % 2 ? [96, 168, 74] : [70, 140, 56]); g.lineWidth = 1.6 * sc;
+        g.beginPath(); g.moveTo(ox, y); g.quadraticCurveTo(ox + Math.sin(a) * 4 * sc, y - 6 * sc, ox + Math.sin(a) * 9 * sc, y - (10 + (k % 3) * 2) * sc); g.stroke();
+      }
+    }
+  }
+
+  function drawClouds(dt) {
+    const a = 0.88 - sky.night * 0.62;
+    ctx.fillStyle = css([255, 255, 255], 1, a);
+    const span = W + 360;
+    for (const c of clouds) {
+      c.x += c.v * dt; if (c.x > W + 180) c.x -= span;
+      const y = bed.skyTop - 30 + c.y * Math.max(30, bed.horizon - bed.skyTop - 50), s = c.s * clamp(W / 420, 0.8, 1.6) * 22;
+      ctx.beginPath();
+      for (const [bx, by] of c.blobs) { const x = c.x + (bx - 0.5) * s * 4, yy = y - by * s * 0.8; ctx.moveTo(x + s, yy); ctx.arc(x, yy, s * (0.7 + by * 0.5), 0, TAU); }
+      ctx.ellipse(c.x, y + s * 0.25, s * 2.4, s * 0.55, 0, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  function drawPlantGlow(t) {
+    bedPath(ctx, 4);
+    ctx.setLineDash([10, 8]); ctx.lineDashOffset = -t * 20;
+    ctx.lineWidth = 2.5; ctx.strokeStyle = `rgba(255,255,255,${0.55 + 0.35 * Math.sin(t * 4)})`; ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawScissors(g, f, t) {
+    const p = (t - f.leaveAt) / 0.5;
+    if (p > 1 || p < 0) return;
+    const x = f.sx + 3 * f.U, y = f.sy - KINDS[f.k].len * 0.26 * f.U, s = f.U * 1.1;
+    const ang = 0.42 * (1 - smooth(0.3, 0.62, p));
+    g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = 1 - smooth(0.75, 1, p);
+    for (const sg of [-1, 1]) {
+      g.save(); g.rotate(sg * ang);
+      g.fillStyle = '#eef1f6'; g.strokeStyle = '#8b94a6'; g.lineWidth = 0.8;
+      g.beginPath(); g.moveTo(1, -1.6); g.lineTo(-18, sg * 0.4); g.lineTo(1, 1.6); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = '#d65a86'; g.lineWidth = 2.4;
+      g.beginPath(); g.ellipse(9, sg * 2.2, 4.6, 3, sg * 0.3, 0, TAU); g.stroke();
+      g.restore();
+    }
+    g.fillStyle = '#5a6272'; g.beginPath(); g.arc(0, 0, 1.3, 0, TAU); g.fill();
+    g.restore();
+  }
+
+  function drawCan(g, x, y, s, tilt) {
+    g.save(); g.translate(x, y); g.rotate(tilt); g.scale(s, s);
+    const body = css([98, 178, 204]), dark = css([66, 132, 158]), light = css([160, 218, 234]);
+    g.lineCap = 'round';
+    g.strokeStyle = dark; g.lineWidth = 5; g.beginPath(); g.moveTo(10, 8); g.lineTo(33, -12); g.stroke();
+    g.fillStyle = dark; g.beginPath(); g.ellipse(35.5, -14.5, 3.6, 6.4, -0.85, 0, TAU); g.fill();
+    g.strokeStyle = dark; g.lineWidth = 4.2; g.beginPath(); g.arc(-3, -13, 12, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+    g.fillStyle = body; roundRect(g, -20, -14, 34, 31, 6); g.fill();
+    g.fillStyle = light; roundRect(g, -16, -10, 6, 23, 3); g.fill();
+    g.fillStyle = dark; roundRect(g, -21.5, -16.5, 37, 4.5, 2); g.fill();
+    g.restore();
+  }
+
+  function drawWatering(t, dt) {
+    const w = watering, p = (t - w.t0) / w.dur;
+    const left = bed.cx - bed.frontW / 2 - 40, right = bed.cx + bed.frontW / 2 + 40;
+    const x = lerp(left, right, clamp(p)), y = bed.top - bed.depth * 0.38 + Math.sin(t * 3) * 3;
+    const tilt = 0.6 * smooth(0, 0.1, p) * (1 - smooth(0.9, 1, p));
+    const s = bed.unit * 1.15;
+    const tx = x + s * (37 * Math.cos(tilt) + 16 * Math.sin(tilt)), ty = y + s * (37 * Math.sin(tilt) - 16 * Math.cos(tilt));
+    if (p < 1 && tilt > 0.35) {
+      w.acc += dt * 70;
+      const speed = (right - left) / w.dur;
+      while (w.acc >= 1) {
+        w.acc -= 1;
+        w.drops.push({ x: tx + (Math.random() - 0.5) * 6 * s, y: ty, vx: speed * 0.5 + (Math.random() * 60 - 10), vy: 20 + Math.random() * 60, gy: bed.top + (0.05 + Math.random() * 0.92) * bed.depth });
+      }
+    }
+    const G = H * 1.8;
+    ctx.fillStyle = 'rgba(150,206,255,.9)';
+    for (let i = w.drops.length - 1; i >= 0; i--) {
+      const d = w.drops[i];
+      d.vy += G * dt; d.x += d.vx * dt; d.y += d.vy * dt;
+      if (d.y >= d.gy) { w.splashes.push({ x: d.x, y: d.gy, t: t }); w.drops.splice(i, 1); continue; }
+      ctx.beginPath(); ctx.ellipse(d.x, d.y, 1.4, 3.2, Math.atan2(-d.vx, d.vy), 0, TAU); ctx.fill();
+    }
+    ctx.lineWidth = 1.2;
+    for (let i = w.splashes.length - 1; i >= 0; i--) {
+      const sp = w.splashes[i], a = (t - sp.t) / 0.45;
+      if (a >= 1) { w.splashes.splice(i, 1); continue; }
+      ctx.strokeStyle = `rgba(190,226,255,${(1 - a) * 0.8})`;
+      ctx.beginPath(); ctx.ellipse(sp.x, sp.y, 2 + a * 7, 0.8 + a * 2.4, 0, 0, TAU); ctx.stroke();
+    }
+    if (p < 1.05) drawCan(ctx, x, y, s, tilt);
+    if (p >= 1 && !w.drops.length && !w.splashes.length) wateringDone();
+  }
+
+  // butterflies by day, fireflies at night
+  const butterflies = [];
+  const BCOL = [[255, 196, 92], [255, 255, 255], [190, 160, 255], [255, 150, 190]];
+  function pickTarget(b, healthy) {
+    if (b.leaving || !healthy.length) { b.leaving = true; b.tf = null; b.tx = b.x < W / 2 ? -60 : W + 60; b.ty = bed.skyTop + Math.random() * 80; return; }
+    b.tf = healthy[Math.floor(Math.random() * healthy.length)];
+  }
+  function drawCritters(t, dt) {
+    const night = sky.night;
+    if (night > 0.45) {
+      const a0 = clamp((night - 0.45) * 2);
+      for (const f of flies) {
+        f.x += Math.cos(t * 0.7 * f.s + f.p) * 14 * dt; f.y += Math.sin(t * 0.9 * f.s + f.p * 2) * 10 * dt;
+        const a = a0 * (0.35 + 0.65 * Math.max(0, Math.sin(t * 1.6 * f.s + f.p)));
+        ctx.fillStyle = `rgba(255,240,140,${(a * 0.22).toFixed(3)})`; ctx.beginPath(); ctx.arc(f.x, f.y, 6, 0, TAU); ctx.fill();
+        ctx.fillStyle = `rgba(255,250,190,${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(f.x, f.y, 1.6, 0, TAU); ctx.fill();
+      }
+    }
+    const healthy = order.filter((f) => !f.leaveAt && f.dw < 0.25 && f.dd < 0.5 && f.grow >= 1 && f.hr > 0);
+    const want = night > 0.4 ? 0 : healthy.length >= 6 ? 2 : healthy.length >= 2 ? 1 : 0;
+    const active = butterflies.filter((b) => !b.leaving);
+    if (active.length < want) {
+      const fromLeft = Math.random() < 0.5;
+      const b = { x: fromLeft ? -30 : W + 30, y: bed.skyTop + Math.random() * 100, vx: 0, vy: 0, ph: Math.random() * TAU, c: BCOL[butterflies.length % BCOL.length], rest: 0, leaving: false, tf: null };
+      pickTarget(b, healthy); butterflies.push(b);
+    } else if (active.length > want) { active[0].leaving = true; pickTarget(active[0], []); }
+    const sc = bed.unit * 0.95;
+    for (let i = butterflies.length - 1; i >= 0; i--) {
+      const b = butterflies[i];
+      if (b.tf && (b.tf.leaveAt || !vis.has(b.tf.id) || b.tf.dw > 0.4)) pickTarget(b, healthy);
+      const tx = b.tf ? b.tf.hx : b.tx, ty = b.tf ? b.tf.hy - 5 * sc : b.ty;
+      if (b.rest > 0) {
+        b.rest -= dt; b.x = tx; b.y = ty;
+        if (b.rest <= 0) { b.tf = null; pickTarget(b, healthy.filter((f) => f !== b.last)); }
+      } else {
+        const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy) || 1, sp = 70 * clamp(sc, 0.8, 1.6);
+        b.vx += ((dx / d) * sp - b.vx) * dt * 1.8 + Math.sin(t * 3.1 + b.ph) * 40 * dt;
+        b.vy += ((dy / d) * sp - b.vy) * dt * 1.8 + Math.cos(t * 4.3 + b.ph) * 60 * dt;
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.tf && d < 7) { b.rest = 2.5 + Math.random() * 3.5; b.last = b.tf; b.vx = b.vy = 0; }
+        if (b.leaving && (b.x < -50 || b.x > W + 50)) { butterflies.splice(i, 1); continue; }
+      }
+      const flap = b.rest > 0 ? 0.3 + 0.35 * Math.abs(Math.sin(t * 2.2 + b.ph)) : 0.15 + 0.85 * Math.abs(Math.sin(t * 17 + b.ph));
+      ctx.save(); ctx.translate(b.x, b.y); ctx.scale(sc * (b.vx < 0 ? -1 : 1), sc);
+      for (const side of [-1, 1]) {
+        ctx.save(); ctx.scale(side * flap, 1);
+        ctx.fillStyle = css(b.c); ctx.beginPath(); ctx.ellipse(5, -3, 5, 4, -0.5, 0, TAU); ctx.fill();
+        ctx.fillStyle = css(b.c, 0.85); ctx.beginPath(); ctx.ellipse(4, 3, 3.4, 2.8, 0.5, 0, TAU); ctx.fill();
+        ctx.fillStyle = css([90, 60, 70], 1, 0.5); ctx.beginPath(); ctx.arc(6, -3.5, 1.1, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = css([70, 50, 60]); ctx.beginPath(); ctx.ellipse(0, 0, 1, 4.6, 0, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // ---------- main loop ----------
+  let last = 0, statusT = -1;
+  function frame(ms) {
+    const t = ms / 1000, dt = Math.min(0.05, Math.max(0.001, t - last || 0.016));
+    last = t; clock = t;
+    paintBackground();
+    WIND = Math.sin(t * 0.55) * 0.025 + Math.sin(t * 1.9 + 1) * 0.008;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(skyC, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawClouds(dt);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(groundC, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (mode === 'plant') drawPlantGlow(t);
+    let gone = false;
+    const k = Math.min(1, dt * 2.4);
+    for (const f of order) {
+      const tw = targetOf(ageOf(f, t));
+      f.dw += (tw[0] - f.dw) * k; f.dd += (tw[1] - f.dd) * k;
+      if (f.born) { f.grow = clamp((t - f.born) / 1.3); if (f.grow >= 1) f.born = 0; }
+      if (f.reviveAt && t > f.reviveAt + 2) f.reviveAt = 0;
+      drawFlower(ctx, f, t, false);
+      if (f.leaveAt && t - f.leaveAt > LEAVE_T) { vis.delete(f.id); gone = true; }
+    }
+    if (gone) sortOrder();
+    for (const f of order) if (f.leaveAt && f.scissors) drawScissors(ctx, f, t);
+    if (watering) drawWatering(t, dt);
+    drawCritters(t, dt);
+    if (t - statusT > 0.5) { statusT = t; updateStatus(); }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- taps ----------
+  function segDist(x, y, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay, u = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1));
+    return Math.hypot(x - (ax + dx * u), y - (ay + dy * u));
+  }
+  function hitFlower(x, y) {
+    for (let i = order.length - 1; i >= 0; i--) {
+      const f = order[i];
+      if (f.leaveAt || f.grow < 0.5 || !f.hr) continue;
+      if (Math.hypot(x - f.hx, y - f.hy) < f.hr) return f;
+    }
+    for (let i = order.length - 1; i >= 0; i--) {   // then the stems
+      const f = order[i];
+      if (f.leaveAt || f.grow < 0.5 || !f.hr) continue;
+      if (segDist(x, y, f.sx, f.sy + 4, f.mx, f.my) < 16 || segDist(x, y, f.mx, f.my, f.tx, f.ty) < 16 || segDist(x, y, f.tx, f.ty, f.hx, f.hy) < 16) return f;
+    }
+    return null;
+  }
+  cv.addEventListener('click', (e) => {
+    if (watering) return;
+    const x = e.clientX, y = e.clientY;
+    if (mode === 'plant') {
+      const p = bedPoint(x, y);
+      if (!p) { toast('Πάτα πάνω στο χώμα 🙂'); return; }
+      setMode('idle');
+      plant(pick.k, pick.c[pick.k], p.x, p.y);
+      return;
+    }
+    const f = hitFlower(x, y);
+    if (mode === 'cut') {
+      if (!f) { toast('Πάτα πάνω σε ένα λουλούδι'); return; }
+      setMode('idle');
+      cut(f);
+      return;
+    }
+    if (f) { f.poke = clock; info(f); }
+    else if (!liveFlowers().length && bedPoint(x, y)) toast('Πάτα «Φύτεψε» κάτω, για να βάλεις λουλούδι 🌱');
+  });
+
+  $('#bPlant').addEventListener('click', () => { if (mode === 'plant') setMode('idle'); else openSheet(); });
+  $('#bCut').addEventListener('click', () => {
+    if (mode === 'cut') { setMode('idle'); return; }
+    if (!liveFlowers().length) { toast('Δεν υπάρχει λουλούδι για κόψιμο 🙂'); return; }
+    setMode('cut');
+  });
+  $('#bWater').addEventListener('click', water);
+  $('#hintX').addEventListener('click', () => setMode('idle'));
+  $('#go').addEventListener('click', () => { closeSheet(); setMode('plant'); });
+  shade.addEventListener('click', closeSheet);
+
+  // ---------- start ----------
+  function demoGarden(nice) {
+    const n = now();
+    const specs = [['sun', 0, 0.16, 0.08, 3], ['tulip', 1, 0.36, 0.22, 6], ['rose', 0, 0.6, 0.16, 12], ['lav', 0, 0.84, 0.3, 2],
+      ['daisy', 0, 0.12, 0.5, 20], ['poppy', 0, 0.32, 0.64, 30], ['tulip', 3, 0.5, 0.45, 1], ['rose', 1, 0.7, 0.58, 44],
+      ['daisy', 1, 0.88, 0.76, 58], ['sun', 1, 0.56, 0.86, 5], ['tulip', 2, 0.2, 0.9, 80], ['lav', 2, 0.36, 0.95, 9]];
+    const out = {};
+    specs.forEach(([k, c, x, y, h], i) => { const hh = nice ? h % 8 : h; out[`demo${i}`] = { k, c, x, y, p: n - (hh + 30) * HOUR, w: n - hh * HOUR }; });
+    return out;
+  }
+  if (q.has('clean')) document.body.classList.add('clean');
+  if (TEST) $('#testchip').style.display = 'block';
+  buildSheet();
+  layout();
+  if (TEST && q.has('demo')) { remote = demoGarden(q.get('demo') === 'nice'); hadCache = false; }
+  else hadCache = loadCache();
+  reconcile('intro');
+  connect();
+  if (TEST) synced = true;
+  if (TEST) window.__kipaki = { get order() { return order; }, hitFlower };
+  let rt = 0;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 80); });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

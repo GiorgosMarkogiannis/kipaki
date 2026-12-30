@@ -1,0 +1,32 @@
+{
+  "rules": {
+    "scores": {
+      ".read": true,
+      "$id": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['name', 'score']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 14 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 10000000"
+      }
+    },
+    "invite": {
+      ".read": true,
+      "$id": {
+        ".write": "!data.exists()",
+        ".validate": "newData.hasChildren(['ev', 't']) && newData.child('ev').isString() && newData.child('ev').val().length <= 10 && newData.child('t').isNumber()"
+      }
+    },
+    "garden": {
+      ".read": true,
+      "$id": {
+        ".write": "$id.length <= 24",
+        ".validate": "newData.hasChildren(['k', 'c', 'x', 'y', 'p', 'w'])",
+        "k": { ".validate": "newData.isString() && newData.val().length <= 12" },
+        "c": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10" },
+        "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1" },
+        "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1" },
+        "p": { ".validate": "newData.isNumber() && newData.val() <= now" },
+        "w": { ".validate": "newData.isNumber() && newData.val() <= now" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
